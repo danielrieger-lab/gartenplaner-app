@@ -38,7 +38,15 @@
     },
     "platforms": [
       "android",
+      "ios",
       "web"
-    ]
+    ],
+    "ios": {
+      "bundleIdentifier": "com.danielrieger.gartenplaner",
+      "supportsTablet": true,
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
+    }
   }
 }

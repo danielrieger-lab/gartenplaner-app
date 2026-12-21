@@ -3,6 +3,8 @@
 #        oder ein Versions-Tag pushen, z. B. v1.0.0.
 # Signiert mit dem Debug-Schlüssel aus der Expo-Vorlage: zum direkten Installieren
 # gedacht, nicht für den Play Store.
+# Für den Abgleich nötige Repository-Secrets: EXPO_PUBLIC_SUPABASE_URL,
+# EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY, EXPO_PUBLIC_GARTEN_KEY
 name: Android-Build (APK)
 
 on:
@@ -23,12 +25,21 @@ jobs:
     timeout-minutes: 60
     env:
       CI: 1
+      EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.EXPO_PUBLIC_SUPABASE_URL }}
+      EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
+      EXPO_PUBLIC_GARTEN_KEY: ${{ secrets.EXPO_PUBLIC_GARTEN_KEY }}
     steps:
+      - name: Secrets prüfen
+        run: |
+          if [ -z "$EXPO_PUBLIC_SUPABASE_URL" ] || [ -z "$EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY" ] || [ -z "$EXPO_PUBLIC_GARTEN_KEY" ]; then
+            echo "::warning::Supabase-Secrets fehlen: Die App speichert nur lokal und gleicht nicht ab."
+          fi
+
       - uses: actions/checkout@v4
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
           cache: npm
 
       # kein Gradle-Cache: das Android-Projekt entsteht erst beim Prebuild weiter unten
@@ -40,8 +51,9 @@ jobs:
       - name: Abhängigkeiten installieren
         run: npm ci
 
-      - name: Lint und Typprüfung
+      - name: Tests, Lint und Typprüfung
         run: |
+          npm test
           npx expo lint
           npx tsc --noEmit
 
