@@ -14,7 +14,7 @@ Gebaut mit Expo / React Native und TypeScript.
 | `src/hooks/` | React-Hooks |
 | `src/lib/` | Logik ohne Oberfläche (Daten, Berechnungen, Typen) |
 | `assets/images/` | App-Icon und Startbild |
-| `.github/workflows/` | APK-Build |
+| `.github/workflows/` | Builds für Android (APK) und iPhone (IPA) |
 
 `android/` wird beim Build aus `app.json` erzeugt und nicht eingecheckt.
 
@@ -23,7 +23,8 @@ Gebaut mit Expo / React Native und TypeScript.
 Alles wird zuerst auf dem Gerät gespeichert und läuft deshalb auch ohne Netz. Sind die
 Supabase-Werte gesetzt, gleichen sich die Geräte ab; bei Konflikten gewinnt die neuere Änderung.
 Es gibt keine Anmeldung: Die App weist sich mit einem geheimen Garten-Schlüssel aus. Wer die APK
-oder IPA hat, kann ihn auslesen, deshalb Repo und Builds privat halten.
+oder IPA hat, kann ihn auslesen. Das Repo ist öffentlich; deshalb werden die Builds nie als
+Release veröffentlicht, sondern nur als Artefakt (Download nur für angemeldete GitHub-Nutzer).
 
 Einrichten:
 
@@ -43,11 +44,11 @@ npx tsc --noEmit
 
 ## APK bauen
 
-Auf GitHub unter **Actions → Android-Build (APK) → Run workflow** starten oder ein
-Versions-Tag (z. B. `v1.0.0`) pushen. Die fertige `Gartenplaner.apk` liegt danach
-unter **Releases** und lässt sich direkt auf dem Tablet installieren.
+Auf GitHub unter **Actions → Android-Build (APK) → Run workflow** starten. Die fertige APK
+liegt im Lauf unter **Artifacts** (Download nur angemeldet, 30 Tage) und lässt sich direkt auf
+dem Tablet installieren. Bewusst kein öffentliches Release, siehe unten.
 
 ## iPhone
 
 **Actions → iOS-Build (Sideloadly)** erzeugt eine unsignierte IPA als Artefakt, die mit Sideloadly
-installiert wird. macOS-Minuten zählen in privaten Repos zehnfach aufs Freikontingent.
+installiert wird. Auch hier bewusst kein öffentliches Release.

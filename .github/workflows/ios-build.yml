@@ -2,7 +2,7 @@
 # Start: GitHub → Actions → "iOS-Build (Sideloadly)" → "Run workflow".
 # Für den Abgleich nötige Repository-Secrets: EXPO_PUBLIC_SUPABASE_URL,
 # EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY, EXPO_PUBLIC_GARTEN_KEY
-# Achtung: macOS-Minuten zählen in privaten Repos zehnfach aufs Freikontingent.
+# Achtung: Die IPA liegt danach im Lauf unter "Artifacts" (Download nur angemeldet), bewusst kein Release.
 name: iOS-Build (Sideloadly)
 
 on:
