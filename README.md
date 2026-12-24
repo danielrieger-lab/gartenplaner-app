@@ -13,6 +13,7 @@ Gebaut mit Expo / React Native und TypeScript.
 | `src/constants/` | Farben, Abstände, Schriften |
 | `src/hooks/` | React-Hooks |
 | `src/lib/` | Logik ohne Oberfläche (Daten, Berechnungen, Typen) |
+| `assets/icon.svg` | Vorlage für App-Icon und Startbild |
 | `assets/images/` | App-Icon und Startbild |
 | `.github/workflows/` | Builds für Android (APK) und iPhone (IPA) |
 
