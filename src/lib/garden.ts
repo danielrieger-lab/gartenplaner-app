@@ -1,5 +1,7 @@
 /** Reine Garten-Logik ohne Speicher und Oberfläche. */
-import { plantById, PLANTS, relation, type Plant, type Relation } from './plants';
+import { relation, type Relation } from './companions';
+import { PARCEL_1508 } from './parcel';
+import { plantById, PLANTS, type Plant } from './plants';
 import type {
   Draft,
   GardenRecord,
@@ -12,12 +14,8 @@ import type {
 } from './types';
 
 export const PLOT_ID = 'plot';
-export const DEFAULT_PLOT: Point[] = [
-  { x: 0, y: 0 },
-  { x: 20, y: 0 },
-  { x: 20, y: 15 },
-  { x: 0, y: 15 },
-];
+/** Ohne gespeicherte Form gilt das echte Grundstück. */
+export const DEFAULT_PLOT: Point[] = PARCEL_1508;
 /** So viele Jahre sollte eine Pflanzenfamilie im selben Beet pausieren. */
 export const ROTATION_YEARS = 3;
 
@@ -116,7 +114,7 @@ export interface Neighbours {
   adjacent: boolean;
 }
 
-/** Alle guten und schlechten Paare eines Beetes; plantIds in Reihenfolge der Reihen. */
+/** Alle guten, schlechten und strittigen Paare eines Beetes; plantIds in Reihenfolge der Reihen. */
 export function neighboursIn(plantIds: string[]): Neighbours[] {
   const pairs = new Map<string, Neighbours>();
   plantIds.forEach((a, i) =>
@@ -138,6 +136,7 @@ export interface Candidate {
   plant: Plant;
   good: string[];
   bad: string[];
+  disputed: string[];
   rotation: string | null;
 }
 
@@ -150,6 +149,7 @@ export function candidatesFor(records: Records, bedId: string, year: number): Ca
     plant,
     good: present.filter((id) => relation(plant.id, id) === 'good'),
     bad: present.filter((id) => relation(plant.id, id) === 'bad'),
+    disputed: present.filter((id) => relation(plant.id, id) === 'disputed'),
     rotation: rotationHint(history, plant.id),
   })).sort((x, y) => score(y) - score(x) || x.plant.name.localeCompare(y.plant.name, 'de'));
 }

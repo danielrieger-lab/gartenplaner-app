@@ -3,10 +3,11 @@ import { FlatList, Pressable, StyleSheet } from 'react-native';
 
 import { Field } from '@/components/controls';
 import { Sheet } from '@/components/sheet';
+import { Sources } from '@/components/sources';
 import { ThemedText } from '@/components/themed-text';
 import { useTheme } from '@/hooks/use-theme';
 import type { Candidate } from '@/lib/garden';
-import { plantById } from '@/lib/plants';
+import { needsText, plantById, spacingText } from '@/lib/plants';
 
 interface Props {
   visible: boolean;
@@ -21,7 +22,9 @@ export function PlantPicker({ visible, candidates, onPick, onClose }: Props) {
   const theme = useTheme();
   const [search, setSearch] = useState('');
   const query = search.trim().toLowerCase();
-  const found = candidates.filter((c) => c.plant.name.toLowerCase().includes(query));
+  const found = candidates.filter(({ plant }) =>
+    `${plant.name} ${needsText(plant)}`.toLowerCase().includes(query),
+  );
 
   return (
     <Sheet
@@ -37,9 +40,10 @@ export function PlantPicker({ visible, candidates, onPick, onClose }: Props) {
         keyboardShouldPersistTaps="handled"
         style={styles.scroll}
         contentContainerStyle={styles.list}
-        ListHeaderComponent={<Field label="Suchen" value={search} onChange={setSearch} />}
+        ListHeaderComponent={<Field label="Suchen (Name, Starkzehrer, halbschattig …)" value={search} onChange={setSearch} />}
+        ListFooterComponent={<Sources />}
         ListEmptyComponent={<ThemedText type="small">Keine Pflanze gefunden.</ThemedText>}
-        renderItem={({ item: { plant, good, bad, rotation } }) => (
+        renderItem={({ item: { plant, good, bad, disputed, rotation } }) => (
           <Pressable
             accessibilityRole="button"
             onPress={() => {
@@ -54,16 +58,27 @@ export function PlantPicker({ visible, candidates, onPick, onClose }: Props) {
               },
             ]}>
             <ThemedText type="smallBold">
-              {plant.emoji} {plant.name}
+              {plant.name}
+            </ThemedText>
+            <ThemedText type="small" themeColor="textSecondary">
+              {needsText(plant)}
+            </ThemedText>
+            <ThemedText type="small" themeColor="textSecondary">
+              {spacingText(plant)}
             </ThemedText>
             {good.length > 0 && (
               <ThemedText type="small" themeColor="good">
-                ✓ Gut neben {names(good)}
+                Gut neben {names(good)}
               </ThemedText>
             )}
             {bad.length > 0 && (
               <ThemedText type="small" themeColor="bad">
-                ⚠ Schlecht neben {names(bad)}
+                Schlecht neben {names(bad)}
+              </ThemedText>
+            )}
+            {disputed.length > 0 && (
+              <ThemedText type="small" themeColor="textSecondary">
+                Quellen uneinig bei {names(disputed)}
               </ThemedText>
             )}
             {rotation && (

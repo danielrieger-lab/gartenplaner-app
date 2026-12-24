@@ -46,7 +46,7 @@ export function OverviewPanel(props: Props) {
               </ThemedText>
               {bad > 0 && (
                 <ThemedText type="small" themeColor="bad">
-                  ⚠ {bad === 1 ? 'Ein Paar verträgt' : `${bad} Paare vertragen`} sich nicht
+                  {bad === 1 ? 'Ein Paar verträgt' : `${bad} Paare vertragen`} sich nicht
                 </ThemedText>
               )}
             </Pressable>

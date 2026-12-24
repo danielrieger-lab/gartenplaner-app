@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Button, NumberField, Row, Section } from '@/components/controls';
 import { ThemedText } from '@/components/themed-text';
 import { area, bounds } from '@/lib/geometry';
+import { PARCEL_1508, PARCEL_NAME, PARCEL_SOURCE } from '@/lib/parcel';
 import type { Point } from '@/lib/types';
 
 interface Props {
@@ -27,6 +28,16 @@ export function PlotPanel({ points, onChange, onDone }: Props) {
           {Math.round(area(points))} m², {points.length} Ecken
         </ThemedText>
         <Button kind="primary" label="Fertig" onPress={onDone} />
+      </Section>
+      <Section title={PARCEL_NAME}>
+        <ThemedText type="small">
+          Die Grenze aus der amtlichen Liegenschaftskarte. Haus, Beete und Bäume bleiben, wo sie
+          sind.
+        </ThemedText>
+        <Button label={`${PARCEL_NAME} übernehmen`} onPress={() => onChange(PARCEL_1508)} />
+        <ThemedText type="small" themeColor="textSecondary">
+          {PARCEL_SOURCE}
+        </ThemedText>
       </Section>
       <Section title="Als Rechteck anlegen">
         <Row>

@@ -3,7 +3,8 @@ import { test } from 'node:test';
 
 import * as g from '../src/lib/garden.ts';
 import { contains, resizeHandle, resizeTo, area } from '../src/lib/geometry.ts';
-import { BAD, GOOD, PLANTS, expandPairs, relation } from '../src/lib/plants.ts';
+import { BAD_PAIRS, GOOD_PAIRS, relation } from '../src/lib/companions.ts';
+import { PLANTS, needsText, plantById, spacingText } from '../src/lib/plants.ts';
 
 const rec = (id, kind, data, extra = {}) => ({
   [id]: { id, kind, data, deleted: false, changedAt: 1, dirty: false, ...extra },
@@ -19,23 +20,32 @@ const garden = {
 const apply = (records, drafts) =>
   Object.assign({ ...records }, ...drafts.map((d) => rec(d.id, d.kind, d.data)));
 
-test('Katalog: eindeutige IDs, nur bekannte Pflanzen, keine widersprüchlichen Paare', () => {
+test('Katalog: eindeutige IDs, nur bekannte Pflanzen, gültige Ansprüche', () => {
   const ids = new Set(PLANTS.map((p) => p.id));
   assert.equal(ids.size, PLANTS.length);
-  const good = expandPairs(GOOD);
-  const bad = expandPairs(BAD);
-  for (const pair of [...good, ...bad]) {
+  assert.equal(new Set(PLANTS.map((p) => p.name)).size, PLANTS.length);
+  for (const pair of [...GOOD_PAIRS, ...BAD_PAIRS]) {
     const [a, b] = pair.split('|');
     assert.ok(ids.has(a) && ids.has(b), `unbekannt: ${pair}`);
-    assert.notEqual(a, b, `mit sich selbst: ${pair}`);
   }
-  assert.deepEqual([...good].filter((pair) => bad.has(pair)), []);
+  for (const plant of PLANTS) {
+    assert.ok(['S', 'SH', 'H'].includes(plant.site.value), plant.id);
+    assert.ok([1, 2, 3].includes(plant.water.value), plant.id);
+    assert.ok([1, 2, 3].includes(plant.feed.value), plant.id);
+    const { row, plant: inRow } = plant.spacing.value;
+    assert.ok(row >= 10 && row <= 300 && inRow >= 0 && inRow <= row, plant.id);
+  }
+  assert.equal(needsText(plantById('tomate')), 'Starkzehrer · sonnig · viel Wasser');
+  assert.equal(spacingText(plantById('tomate')), 'Reihen 80 cm, Pflanzen 50 cm');
+  assert.match(needsText(plantById('spargel')), /^ca\. Starkzehrer/);
 });
 
 test('Beetnachbarn sind symmetrisch und unterscheiden direkte Nachbarn', () => {
   assert.equal(relation('tomate', 'basilikum'), 'good');
   assert.equal(relation('basilikum', 'tomate'), 'good');
   assert.equal(relation('zwiebel', 'buschbohne'), 'bad');
+  assert.equal(relation('moehre', 'zwiebel'), 'disputed');
+  assert.deepEqual(g.badNeighbours(['moehre', 'zwiebel']), []);
   assert.equal(g.badNeighbours(['tomate', 'kartoffel'])[0].adjacent, true);
   assert.equal(g.badNeighbours(['tomate', 'salat', 'kartoffel'])[0].adjacent, false);
   assert.equal(g.badNeighbours(['tomate', 'salat', 'kartoffel', 'tomate'])[0].adjacent, true);
@@ -85,5 +95,21 @@ test('Geometrie: Treffer, Größe ändern mit Drehung, Fläche', () => {
   assert.ok(contains(box, { x: 5, y: 6.9 }) && !contains(box, { x: 6.9, y: 5 }));
   const same = resizeTo(box, resizeHandle(box));
   for (const k of ['x', 'y', 'w', 'h']) assert.ok(Math.abs(same[k] - box[k]) < 1e-9);
-  assert.equal(area(g.DEFAULT_PLOT), 300);
+  const square = [{ x: 0, y: 0 }, { x: 20, y: 0 }, { x: 20, y: 15 }, { x: 0, y: 15 }];
+  assert.equal(area(square), 300);
+});
+
+test('Flurstück 1508: plausible Fläche und keine sich kreuzenden Kanten', () => {
+  const pts = g.DEFAULT_PLOT;
+  assert.ok(Math.abs(area(pts) - 4140) < 60, `Fläche ${area(pts)}`);
+  const cross = (a, b, c, d) => {
+    const o = (p, q, r) => Math.sign((q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x));
+    return o(a, b, c) * o(a, b, d) < 0 && o(c, d, a) * o(c, d, b) < 0;
+  };
+  const n = pts.length;
+  for (let i = 0; i < n; i++)
+    for (let j = i + 2; j < n; j++) {
+      if (i === 0 && j === n - 1) continue;
+      assert.ok(!cross(pts[i], pts[(i + 1) % n], pts[j], pts[(j + 1) % n]), `Kanten ${i} und ${j}`);
+    }
 });

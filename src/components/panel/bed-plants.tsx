@@ -13,7 +13,8 @@ import {
   rotationHint,
   yearId,
 } from '@/lib/garden';
-import { plantById, relation } from '@/lib/plants';
+import { relation, type Relation } from '@/lib/companions';
+import { needsText, plantById, spacingText } from '@/lib/plants';
 import { newId, put, remove } from '@/lib/store';
 import type { Records } from '@/lib/types';
 
@@ -22,6 +23,12 @@ interface Props {
   year: number;
   records: Records;
 }
+
+const RELATION_TEXT: Record<Exclude<Relation, 'neutral'>, string> = {
+  good: 'Gute Nachbarn',
+  bad: 'Schlechte Nachbarn, besser trennen',
+  disputed: 'Nachbarn: Quellen uneinig',
+};
 
 export function BedPlants({ bedId, year, records }: Props) {
   const theme = useTheme();
@@ -70,7 +77,13 @@ export function BedPlants({ bedId, year, records }: Props) {
               <View style={[styles.plant, { backgroundColor: theme.backgroundElement }]}>
                 <View style={styles.name}>
                   <ThemedText type="smallBold">
-                    {plant.emoji} {plant.name}
+                    {plant.name}
+                  </ThemedText>
+                  <ThemedText type="small" themeColor="textSecondary">
+                    {needsText(plant)}
+                  </ThemedText>
+                  <ThemedText type="small" themeColor="textSecondary">
+                    {spacingText(plant)}
                   </ThemedText>
                   {rotation && (
                     <ThemedText type="small" themeColor="bad">
@@ -97,8 +110,11 @@ export function BedPlants({ bedId, year, records }: Props) {
                 />
               </View>
               {rel !== 'neutral' && (
-                <ThemedText type="smallBold" themeColor={rel} style={styles.relation}>
-                  {rel === 'good' ? '✓ Gute Nachbarn' : '⚠ Schlechte Nachbarn, besser trennen'}
+                <ThemedText
+                  type="smallBold"
+                  themeColor={rel === 'disputed' ? 'textSecondary' : rel}
+                  style={styles.relation}>
+                  {RELATION_TEXT[rel]}
                 </ThemedText>
               )}
             </View>
@@ -124,7 +140,7 @@ export function BedPlants({ bedId, year, records }: Props) {
             {suggestions.map(({ plant }) => (
               <Button
                 key={plant.id}
-                label={`${plant.emoji} ${plant.name}`}
+                label={plant.name}
                 hint={`${plant.name} hinzufügen`}
                 onPress={() => add(plant.id)}
               />

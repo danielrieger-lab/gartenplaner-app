@@ -63,10 +63,10 @@ jobs:
           APP=$(ls -d ios/build/Build/Products/Release-iphoneos/*.app | head -1)
           mkdir -p dist/Payload
           cp -R "$APP" dist/Payload/
-          cd dist && zip -qry Gartenplaner.ipa Payload
+          cd dist && zip -qry Biggi-im-Garten.ipa Payload
 
       - uses: actions/upload-artifact@v4
         with:
-          name: Gartenplaner-ipa
-          path: dist/Gartenplaner.ipa
+          name: Biggi-im-Garten-ipa
+          path: dist/Biggi-im-Garten.ipa
           retention-days: 14

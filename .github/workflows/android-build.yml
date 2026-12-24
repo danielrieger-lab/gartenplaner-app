@@ -64,10 +64,10 @@ jobs:
         run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
 
       - name: APK umbenennen
-        run: cp android/app/build/outputs/apk/release/app-release.apk Gartenplaner.apk
+        run: cp android/app/build/outputs/apk/release/app-release.apk Biggi-im-Garten.apk
 
       - uses: actions/upload-artifact@v4
         with:
-          name: Gartenplaner-apk
-          path: Gartenplaner.apk
+          name: Biggi-im-Garten-apk
+          path: Biggi-im-Garten.apk
           retention-days: 30

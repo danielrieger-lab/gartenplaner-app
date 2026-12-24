@@ -30,7 +30,10 @@ export function PlanItem({ item, scale, plantIds, warning, selected }: Props) {
   const step = (horizontal ? w : h) / Math.max(1, plantIds.length);
   const rowW = horizontal ? step : w;
   const rowH = horizontal ? h : step;
-  const emojiSize = Math.min(24, Math.min(rowW, rowH) * 0.55);
+  // Der Name läuft entlang der Reihe und wird gekürzt, wenn er nicht hineinpasst.
+  const upright = rowH > rowW;
+  const rowFont = Math.min(13, (Math.min(rowW, rowH) - 4) * 0.7);
+  const maxChars = rowFont >= 6 ? Math.floor((Math.max(rowW, rowH) - 8) / (rowFont * 0.55)) : 0;
 
   return (
     <G transform={`translate(${item.x * scale} ${item.y * scale}) rotate(${item.rotation})`}>
@@ -45,7 +48,10 @@ export function PlanItem({ item, scale, plantIds, warning, selected }: Props) {
         const y = -h / 2 + (horizontal ? 0 : i * step);
         const cx = x + rowW / 2;
         const cy = y + rowH / 2;
-        const named = rowH > 40 && rowW > plant.name.length * 6 + 4;
+        const text =
+          plant.name.length <= maxChars
+            ? plant.name
+            : maxChars >= 4 && `${plant.name.slice(0, maxChars - 1)}.`;
         return (
           <G key={i}>
             <Rect
@@ -56,18 +62,15 @@ export function PlanItem({ item, scale, plantIds, warning, selected }: Props) {
               rx={3}
               fill={plant.color}
             />
-            {emojiSize > 7 && (
+            {text && (
               <Text
                 x={cx}
-                y={cy + (named ? 0 : emojiSize * 0.35)}
-                fontSize={emojiSize}
-                textAnchor="middle">
-                {plant.emoji}
-              </Text>
-            )}
-            {named && (
-              <Text x={cx} y={cy + 15} fontSize={10} fill={INK} textAnchor="middle">
-                {plant.name}
+                y={cy + rowFont * 0.35}
+                fontSize={rowFont}
+                fill={INK}
+                textAnchor="middle"
+                transform={upright ? `rotate(-90 ${cx} ${cy})` : undefined}>
+                {text}
               </Text>
             )}
           </G>
