@@ -4,14 +4,15 @@ import { Button, Row, Section } from '@/components/controls';
 import { ThemedText } from '@/components/themed-text';
 import { ITEM_KINDS, STRUCTURE_KINDS } from '@/constants/item-kinds';
 import { useTheme } from '@/hooks/use-theme';
-import { badNeighbours, isBed } from '@/lib/garden';
+import { badNeighbours, isBed, outerBed, rowsSideBySide } from '@/lib/garden';
 import { plantById } from '@/lib/plants';
 import type { Item, ItemKind, WithId } from '@/lib/types';
 
 interface Props {
   year: number;
   items: WithId<Item>[];
-  plants: Record<string, string[]>;
+  /** Pflanzen je Beet und Reihe. */
+  plants: Record<string, string[][]>;
   onAdd: (type: ItemKind) => void;
   onSelect: (id: string) => void;
   onEditPlot: () => void;
@@ -32,8 +33,10 @@ export function OverviewPanel(props: Props) {
           </ThemedText>
         )}
         {beds.map((bed) => {
-          const ids = plants[bed.id] ?? [];
-          const bad = badNeighbours(ids).length;
+          const rows = plants[bed.id] ?? [];
+          const ids = [...new Set(rows.flat())];
+          const bad = badNeighbours(rowsSideBySide(bed, rows), !!bed.franck).length;
+          const outer = outerBed(beds, bed);
           return (
             <Pressable
               key={bed.id}
@@ -41,6 +44,11 @@ export function OverviewPanel(props: Props) {
               onPress={() => onSelect(bed.id)}
               style={[styles.card, { backgroundColor: theme.backgroundElement }]}>
               <ThemedText type="smallBold">{bed.name}</ThemedText>
+              {outer && (
+                <ThemedText type="small" themeColor="textSecondary">
+                  in {outer.name}
+                </ThemedText>
+              )}
               <ThemedText type="small" themeColor="textSecondary">
                 {ids.length ? ids.map((id) => plantById(id).name).join(', ') : 'Noch leer'}
               </ThemedText>

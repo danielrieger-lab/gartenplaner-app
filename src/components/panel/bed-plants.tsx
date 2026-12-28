@@ -13,31 +13,31 @@ import {
   rotationHint,
   yearId,
 } from '@/lib/garden';
-import { relation, type Relation } from '@/lib/companions';
-import { needsText, plantById, spacingText } from '@/lib/plants';
+import { needsText, plantById, relation, spacingText, type Relation } from '@/lib/plants';
 import { newId, put, remove } from '@/lib/store';
-import type { Records } from '@/lib/types';
+import type { Item, Records, WithId } from '@/lib/types';
 
 interface Props {
-  bedId: string;
+  bed: WithId<Item>;
   year: number;
   records: Records;
 }
 
 const RELATION_TEXT: Record<Exclude<Relation, 'neutral'>, string> = {
+  great: 'Sehr gute Nachbarn',
   good: 'Gute Nachbarn',
   bad: 'Schlechte Nachbarn, besser trennen',
-  disputed: 'Nachbarn: Quellen uneinig',
 };
 
-export function BedPlants({ bedId, year, records }: Props) {
+export function BedPlants({ bed, year, records }: Props) {
+  const bedId = bed.id;
   const theme = useTheme();
   const [picking, setPicking] = useState(false);
   const plantings = plantingsOf(records, bedId);
   const plantIds = plantings.map((planting) => planting.plantId);
   const history = bedHistory(records, bedId, year);
-  const distantBad = badNeighbours(plantIds).filter((n) => !n.adjacent);
-  const candidates = candidatesFor(records, bedId, year);
+  const distantBad = badNeighbours(plantIds.map((id) => [id])).filter((n) => !n.adjacent);
+  const candidates = candidatesFor(records, bed);
   const suggestions = candidates
     .filter((c) => c.good.length && !c.bad.length && !c.rotation && !plantIds.includes(c.plant.id))
     .slice(0, 6);
@@ -71,7 +71,7 @@ export function BedPlants({ bedId, year, records }: Props) {
           const plant = plantById(planting.plantId);
           const next = plantings[i + 1];
           const rel = next ? relation(planting.plantId, next.plantId) : 'neutral';
-          const rotation = rotationHint(history, planting.plantId);
+          const rotation = rotationHint(records, bed, planting.plantId);
           return (
             <View key={planting.id} style={styles.entry}>
               <View style={[styles.plant, { backgroundColor: theme.backgroundElement }]}>
@@ -112,7 +112,7 @@ export function BedPlants({ bedId, year, records }: Props) {
               {rel !== 'neutral' && (
                 <ThemedText
                   type="smallBold"
-                  themeColor={rel === 'disputed' ? 'textSecondary' : rel}
+                  themeColor={rel === 'bad' ? 'bad' : 'good'}
                   style={styles.relation}>
                   {RELATION_TEXT[rel]}
                 </ThemedText>

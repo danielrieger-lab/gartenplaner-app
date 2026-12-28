@@ -7,10 +7,12 @@ import { Sources } from '@/components/sources';
 import { ThemedText } from '@/components/themed-text';
 import { useTheme } from '@/hooks/use-theme';
 import type { Candidate } from '@/lib/garden';
-import { needsText, plantById, spacingText } from '@/lib/plants';
+import { hasPlants } from '@/lib/catalog';
+import { needsText, plantById, spacingText, timesText } from '@/lib/plants';
 
 interface Props {
   visible: boolean;
+  title?: string;
   candidates: Candidate[];
   onPick: (plantId: string) => void;
   onClose: () => void;
@@ -18,18 +20,21 @@ interface Props {
 
 const names = (ids: string[]) => ids.map((id) => plantById(id).name).join(', ');
 
-export function PlantPicker({ visible, candidates, onPick, onClose }: Props) {
+export function PlantPicker({ visible, title = 'Pflanze wählen', candidates, onPick, onClose }: Props) {
   const theme = useTheme();
   const [search, setSearch] = useState('');
   const query = search.trim().toLowerCase();
   const found = candidates.filter(({ plant }) =>
-    `${plant.name} ${needsText(plant)}`.toLowerCase().includes(query),
+    [plant.name, ...(plant.names ?? []), needsText(plant), plant.family]
+      .join(' ')
+      .toLowerCase()
+      .includes(query),
   );
 
   return (
     <Sheet
       visible={visible}
-      title="Pflanze wählen"
+      title={title}
       onClose={() => {
         setSearch('');
         onClose();
@@ -40,10 +45,16 @@ export function PlantPicker({ visible, candidates, onPick, onClose }: Props) {
         keyboardShouldPersistTaps="handled"
         style={styles.scroll}
         contentContainerStyle={styles.list}
-        ListHeaderComponent={<Field label="Suchen (Name, Starkzehrer, halbschattig …)" value={search} onChange={setSearch} />}
+        ListHeaderComponent={<Field label="Suchen (Name, Starkzehrer, C-Reihe …)" value={search} onChange={setSearch} />}
         ListFooterComponent={<Sources />}
-        ListEmptyComponent={<ThemedText type="small">Keine Pflanze gefunden.</ThemedText>}
-        renderItem={({ item: { plant, good, bad, disputed, rotation } }) => (
+        ListEmptyComponent={
+          <ThemedText type="small">
+            {hasPlants()
+              ? 'Keine Pflanze gefunden.'
+              : 'Die Pflanzendaten kommen beim ersten Abgleich mit dem Internet auf dieses Gerät.'}
+          </ThemedText>
+        }
+        renderItem={({ item: { plant, good, bad, rotation, fits } }) => (
           <Pressable
             accessibilityRole="button"
             onPress={() => {
@@ -66,6 +77,16 @@ export function PlantPicker({ visible, candidates, onPick, onClose }: Props) {
             <ThemedText type="small" themeColor="textSecondary">
               {spacingText(plant)}
             </ThemedText>
+            {timesText(plant).map((line) => (
+              <ThemedText key={line} type="small" themeColor="textSecondary">
+                {line}
+              </ThemedText>
+            ))}
+            {!fits && (
+              <ThemedText type="small" themeColor="bad">
+                Gehört in eine {plant.franck.join('- oder ')}-Reihe
+              </ThemedText>
+            )}
             {good.length > 0 && (
               <ThemedText type="small" themeColor="good">
                 Gut neben {names(good)}
@@ -74,11 +95,6 @@ export function PlantPicker({ visible, candidates, onPick, onClose }: Props) {
             {bad.length > 0 && (
               <ThemedText type="small" themeColor="bad">
                 Schlecht neben {names(bad)}
-              </ThemedText>
-            )}
-            {disputed.length > 0 && (
-              <ThemedText type="small" themeColor="textSecondary">
-                Quellen uneinig bei {names(disputed)}
               </ThemedText>
             )}
             {rotation && (

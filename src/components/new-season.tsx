@@ -22,7 +22,7 @@ const OPTIONS: { mode: SeasonMode; title: string; text: string }[] = [
   {
     mode: 'everything',
     title: 'Beete und Bepflanzung übernehmen',
-    text: 'Eine vollständige Kopie, die du dann anpasst.',
+    text: 'Eine vollständige Kopie, die du dann anpasst. Bei Reihenmischkultur rücken die Reihen eine halbe Reihe weiter.',
   },
   {
     mode: 'empty',

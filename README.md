@@ -24,13 +24,20 @@ Gebaut mit Expo / React Native und TypeScript.
 Grundlage ist Flurstück 1508, ausgemessen aus der amtlichen Liegenschaftskarte, Genauigkeit etwa ±0,2 m (`src/lib/parcel.ts`).
 Quelle: LGL-BW (2026) Datenlizenz Deutschland – Namensnennung – Version 2.0, www.lgl-bw.de
 
+Im Plan lässt sich das amtliche Luftbild einblenden (`src/lib/aerial.ts`). Die Kartenkoordinaten dafür
+stehen nur in der Datenbank (`origin` im Datensatz `plot`), nicht im öffentlichen Repo.
+
 ## Pflanzenwissen
 
-200 Pflanzen in `src/lib/plants.ts` mit Familie, Standort, Wasser- und Nährstoffbedarf sowie
-Reihen- und Pflanzabstand. Eine Tilde kennzeichnet Erfahrungswerte ohne Beleg, die App schreibt
-dort „ca.“. Die Beetnachbarn stehen je Quelle getrennt in `src/lib/companions.ts`; widersprechen
-sich Quellen, gilt das Paar als strittig. Alle Quellen sind dort und in der App verlinkt (am Ende
-der Pflanzenauswahl).
+Die Pflanzendaten stammen mit Genehmigung von [grove.eco](https://www.grove.eco/). Sie liegen in der
+Tabelle `garten_plants` in Supabase, nicht in der App und **nicht in diesem öffentlichen Repo**. Die
+App lädt sie beim Abgleich und behält eine Kopie auf dem Gerät.
+
+Beete lassen sich als Reihenmischkultur nach Gertrud Franck planen (`src/lib/franck.ts`): feste
+Reihen im Rhythmus A-C-B-C, die jedes Jahr eine halbe Reihe weiterrücken. Die Richtung lässt sich im Plan
+vorgeben, oder jede Reihe wird einzeln gezeichnet; gezeichnete Reihen bleiben beim Jahreswechsel
+liegen, ihr Inhalt rückt eine Reihe weiter. Ein Beet kann in einem anderen liegen (`inside`) und
+wandert mit ihm.
 
 ## Daten und Abgleich
 
@@ -42,7 +49,7 @@ Release veröffentlicht, sondern nur als Artefakt (Download nur für angemeldete
 
 Einrichten:
 
-1. `supabase/migrations/20261218120000_garten.sql` im Supabase-Dashboard (SQL Editor) ausführen.
+1. Die Dateien aus `supabase/migrations/` der Reihe nach im Supabase-Dashboard (SQL Editor) ausführen.
 2. URL und Publishable Key in `.env` eintragen (Vorlage: `.env.example`).
 3. Alle drei Werte aus `.env` als Repository-Secrets bei GitHub anlegen.
 
